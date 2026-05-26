@@ -1,50 +1,25 @@
 #!/bin/bash
-# Submit all Variant A training jobs to SLURM.
-# Does NOT submit cascade evaluation — run that manually after all jobs finish.
+# Launch all Variant A training jobs via nohup (each runs independently in background).
+# For sequential execution use run_all.sh instead.
 #
 # Usage (from repo root):
 #   bash scripts/submit_all.sh
 
-set -euo pipefail
-
-SCRIPTS=/home/arooba/compute-aware-vit-AI-assisted/scripts
+SCRIPTS=/home/arooba/compute-aware-vit-variant-a/scripts
 mkdir -p "${SCRIPTS}/logs"
 
-echo "Submitting Variant A training jobs..."
+echo "Launching Variant A training jobs..."
 echo ""
 
-# Step 1 — Dense baseline
-JID=$(sbatch --parsable "${SCRIPTS}/run_baseline.sh")
-echo "  run_baseline.sh       -> job ${JID}"
-
-# Step 2 — Static pruning
-JID=$(sbatch --parsable "${SCRIPTS}/run_static_25.sh")
-echo "  run_static_25.sh      -> job ${JID}"
-
-JID=$(sbatch --parsable "${SCRIPTS}/run_static_50.sh")
-echo "  run_static_50.sh      -> job ${JID}"
-
-JID=$(sbatch --parsable "${SCRIPTS}/run_static_75.sh")
-echo "  run_static_75.sh      -> job ${JID}"
-
-# Step 3 — Fixed-budget (cascade building blocks)
-JID=$(sbatch --parsable "${SCRIPTS}/run_fixed_25.sh")
-echo "  run_fixed_25.sh       -> job ${JID}"
-
-JID=$(sbatch --parsable "${SCRIPTS}/run_fixed_50.sh")
-echo "  run_fixed_50.sh       -> job ${JID}"
-
-JID=$(sbatch --parsable "${SCRIPTS}/run_fixed_75.sh")
-echo "  run_fixed_75.sh       -> job ${JID}"
-
-# Step 4 — Dynamic controller
-JID=$(sbatch --parsable "${SCRIPTS}/run_controller.sh")
-echo "  run_controller.sh     -> job ${JID}"
+bash "${SCRIPTS}/run_baseline.sh"
+bash "${SCRIPTS}/run_static_25.sh"
+bash "${SCRIPTS}/run_static_50.sh"
+bash "${SCRIPTS}/run_static_75.sh"
+bash "${SCRIPTS}/run_fixed_25.sh"
+bash "${SCRIPTS}/run_fixed_50.sh"
+bash "${SCRIPTS}/run_fixed_75.sh"
+bash "${SCRIPTS}/run_controller.sh"
 
 echo ""
-echo "All 8 jobs submitted. Monitor with: squeue -u \$(whoami)"
-echo "Logs: ${SCRIPTS}/logs/"
-echo ""
-echo "Next step after all jobs finish:"
-echo "  Update configs/cascade.yaml with the baseline checkpoint path, then:"
-echo "  cd variant_a && conda run -n ai_assisted_env python eval_cascade.py --config configs/cascade.yaml"
+echo "All 8 jobs launched. Logs: ${SCRIPTS}/logs/"
+echo "Monitor with: ps aux | grep python"
