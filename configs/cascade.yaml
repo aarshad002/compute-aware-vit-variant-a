@@ -14,7 +14,7 @@ cascade:
     budget_50: ./outputs/fixed_budget_50/best_model.pt
     budget_75: ./outputs/fixed_budget_75/best_model.pt
     # Dense baseline from Step 1 (timestamped dir — update after training).
-    dense: null
+    dense: ./outputs/baseline_20260527_105046/best_model.pt
 
 model:
   name: deit_tiny_patch16_224
